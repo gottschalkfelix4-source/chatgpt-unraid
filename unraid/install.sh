@@ -38,7 +38,8 @@ docker build -t "${IMAGE}" "${tmpdir}"
 
 echo "==> Installiere unRAID-Template ..."
 mkdir -p "${TEMPLATE_DIR}"
-install -m 0644 "${tmpdir}/unraid/chatgpt-unraid.xml" "${TEMPLATE_FILE}"
+cp "${tmpdir}/unraid/chatgpt-unraid.xml" "${TEMPLATE_FILE}"
+chmod 0644 "${TEMPLATE_FILE}"
 
 echo
 echo "Fertig."
