@@ -1,0 +1,40 @@
+<?xml version="1.0"?>
+<Container version="2">
+  <Name>ChatGPT-Desktop</Name>
+  <Repository>chatgpt-desktop:latest</Repository>
+  <Registry>https://github.com/gottschalkfelix4-source/chatgpt-unraid</Registry>
+  <Network>bridge</Network>
+  <MyIP/>
+  <Shell>bash</Shell>
+  <Privileged>false</Privileged>
+  <Support>https://github.com/gottschalkfelix4-source/chatgpt-unraid/issues</Support>
+  <Project>https://github.com/gottschalkfelix4-source/chatgpt-unraid</Project>
+  <Overview>Offizielle ChatGPT-Desktop-App für Linux (Preview) in einem browserbasierten Debian-13-Desktop (Selkies).
+
+WICHTIG: Das Image wird lokal gebaut. Vor dem ersten Start den Installer-Einzeiler aus dem GitHub-Repo ausführen:
+bash -c "$(curl -fsSL https://raw.githubusercontent.com/gottschalkfelix4-source/chatgpt-unraid/main/unraid/install.sh)"
+
+Danach: https://UNRAID-IP:3001 öffnen, Login Benutzer abc + PASSWORD. In der App mit dem ChatGPT-Konto anmelden.
+
+Der Container kann als verbundener Computer für ChatGPT-Dots dienen (Local Computer Access). Kein offizieller OpenAI-Support; die Linux-App ist eine Preview.</Overview>
+  <Category>Tools: Productivity</Category>
+  <WebUI>https://[IP]:[PORT:3001]/</WebUI>
+  <TemplateURL>https://raw.githubusercontent.com/gottschalkfelix4-source/chatgpt-unraid/main/unraid/chatgpt-unraid.xml</TemplateURL>
+  <Icon>https://raw.githubusercontent.com/gottschalkfelix4-source/chatgpt-unraid/main/unraid/icon.svg</Icon>
+  <ExtraParams>--shm-size=1g --hostname=chatgpt-unraid</ExtraParams>
+  <PostArgs/>
+  <CPUset/>
+  <DateInstalled>1796942070</DateInstalled>
+  <DonateText/>
+  <DonateLink/>
+  <Requires/>
+  <Config Name="WebUI (HTTPS)" Target="3001" Default="3001" Mode="tcp" Description="Web-Oberfläche, selbstsigniertes Zertifikat" Type="Port" Display="always" Required="true" Mask="false">3001</Config>
+  <Config Name="Appdata" Target="/config" Default="/mnt/user/appdata/chatgpt" Mode="rw" Description="Persistente App-Daten, Login und Einstellungen" Type="Path" Display="always" Required="true" Mask="false">/mnt/user/appdata/chatgpt</Config>
+  <Config Name="Host-Dateien (optional)" Target="/host" Default="" Mode="ro" Description="Optionaler read-only Zugriff auf unRAID-Shares, z. B. /mnt/user" Type="Path" Display="advanced" Required="false" Mask="false"></Config>
+  <Config Name="PUID" Target="PUID" Default="99" Mode="" Description="User ID (unRAID: 99)" Type="Variable" Display="advanced" Required="false" Mask="false">99</Config>
+  <Config Name="PGID" Target="PGID" Default="100" Mode="" Description="Group ID (unRAID: 100)" Type="Variable" Display="advanced" Required="false" Mask="false">100</Config>
+  <Config Name="TZ" Target="TZ" Default="Europe/Berlin" Mode="" Description="Zeitzone" Type="Variable" Display="advanced" Required="false" Mask="false">Europe/Berlin</Config>
+  <Config Name="PASSWORD" Target="PASSWORD" Default="change-me-please" Mode="" Description="Passwort für die Web-Oberfläche (Benutzer: abc). Unbedingt ändern!" Type="Variable" Display="always" Required="true" Mask="true">change-me-please</Config>
+  <Config Name="PIXELFLUX_WAYLAND" Target="PIXELFLUX_WAYLAND" Default="false" Mode="" Description="X11 (false) ist kompatibler für Electron" Type="Variable" Display="advanced" Required="false" Mask="false">false</Config>
+  <Config Name="RESTART_APP" Target="RESTART_APP" Default="true" Mode="" Description="App nach Absturz oder Beenden neu starten" Type="Variable" Display="advanced" Required="false" Mask="false">true</Config>
+</Container>

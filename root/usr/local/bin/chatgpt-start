@@ -1,0 +1,57 @@
+#!/bin/bash
+# Launch the official ChatGPT desktop app inside the Selkies session.
+set -u
+
+APP=/usr/lib/chatgpt/ChatGPT
+export HOME="${HOME:-/config}"
+
+# Some Electron/Chromium helpers need a private writable runtime directory.
+if [ -z "${XDG_RUNTIME_DIR:-}" ] || [ ! -d "${XDG_RUNTIME_DIR}" ]; then
+    export XDG_RUNTIME_DIR="/tmp/runtime-${USER:-abc}"
+    mkdir -p "${XDG_RUNTIME_DIR}"
+    chmod 700 "${XDG_RUNTIME_DIR}"
+fi
+
+# Remove stale Chromium/Electron profile locks left behind by an unclean
+# shutdown so the app does not show "profile appears to be in use".
+if ! pgrep -f "${APP}" >/dev/null 2>&1; then
+    find "${HOME}/.config" -maxdepth 4 -name 'Singleton*' -delete 2>/dev/null || true
+fi
+
+# Use Firefox for the OAuth login instead of letting the ChatGPT app handle
+# http(s) URLs itself. "codex://" stays with the app so the login callback
+# returns to the correct window.
+if command -v xdg-settings >/dev/null 2>&1; then
+    xdg-settings set default-web-browser firefox-esr.desktop >/dev/null 2>&1 || true
+    xdg-mime default chatgpt.desktop x-scheme-handler/codex >/dev/null 2>&1 || true
+fi
+
+# Electron windows keep their own size, so ask the X11 window manager to
+# maximize the app once it has created its window. Re-apply for a while because
+# the window may still be resizing itself during startup.
+maximize_app_window() {
+    command -v wmctrl >/dev/null 2>&1 || return 0
+    for _ in $(seq 1 40); do
+        if wmctrl -l 2>/dev/null | grep -q 'ChatGPT'; then
+            wmctrl -r 'ChatGPT' -b add,maximized_vert,maximized_horz >/dev/null 2>&1 || true
+        fi
+        sleep 0.5
+    done
+}
+maximize_app_window &
+
+args=(
+    --no-sandbox
+    --password-store=basic
+    --disable-dev-shm-usage
+    --disable-gpu
+)
+
+# Selkies can run on X11 (default) or Wayland. Use whichever session is active.
+if [ "${PIXELFLUX_WAYLAND:-false}" = "true" ] && [ -n "${WAYLAND_DISPLAY:-}" ]; then
+    args+=(--ozone-platform=wayland)
+else
+    args+=(--ozone-platform=x11)
+fi
+
+exec "${APP}" "${args[@]}" "$@"

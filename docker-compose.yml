@@ -1,0 +1,28 @@
+services:
+  chatgpt:
+    build:
+      context: .
+    image: chatgpt-desktop:latest
+    container_name: chatgpt
+    hostname: chatgpt-unraid     # Name, der deinem Dot als Computer angezeigt wird
+    environment:
+      PUID: "99"                     # unRAID: nobody
+      PGID: "100"                    # unRAID: users
+      TZ: "Europe/Berlin"
+      PASSWORD: "change-me-please"   # login for the web UI (user: abc)
+      TITLE: "ChatGPT"
+      PIXELFLUX_WAYLAND: "false"     # X11 is the most compatible mode for Electron
+      RESTART_APP: "true"            # relaunch the app after a crash / close
+    volumes:
+      - "/mnt/user/appdata/chatgpt:/config"
+      # Optional: let ChatGPT/Codex read your unRAID shares under /host.
+      # Read-only is strongly recommended.
+      # - "/mnt/user:/host:ro"
+    ports:
+      - "3001:3001"                  # HTTPS web UI (self-signed certificate)
+      # - "3000:3000"                # HTTP, only needed for a reverse proxy
+    shm_size: "1gb"
+    restart: unless-stopped
+    # Only needed if Electron crashes because of Docker's seccomp profile:
+    # security_opt:
+    #   - seccomp:unconfined

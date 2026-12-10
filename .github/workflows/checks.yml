@@ -1,0 +1,21 @@
+name: checks
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Shell syntax
+        run: |
+          bash -n root/usr/local/bin/chatgpt-start
+          bash -n root/defaults/autostart
+          bash -n root/defaults/autostart_wayland
+          bash -n unraid/install.sh
+      - name: Compose config
+        run: docker compose config >/dev/null
+      - name: Template XML
+        run: python3 -c "import xml.etree.ElementTree as ET; ET.parse('unraid/chatgpt-unraid.xml')"
