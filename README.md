@@ -34,8 +34,8 @@ Das Image ist entsprechend groß (ca. 5 GB) und benötigt etwas RAM (ca. 2 GB).
 
 - unRAID 6.12 oder neuer
 - Compose Manager Plugin (empfohlen) oder Shell-Zugriff auf unRAID
-- ca. 6–8 GB freier Platz im Docker-Image (`docker.img`) für Build und Image
-  (das fertige Image ist ca. 5 GB groß) und 2 GB RAM
+- ca. 6–8 GB freier Platz im Docker-Image (`docker.img`) für das Image und
+  optionalen lokalen Build (das fertige Image ist ca. 5 GB groß) und 2 GB RAM
 - ca. 2 GB freier Platz für Appdata (`/mnt/user/appdata/chatgpt`)
 - Ein Browser im LAN
 
