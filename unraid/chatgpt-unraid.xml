@@ -1,8 +1,8 @@
 <?xml version="1.0"?>
 <Container version="2">
   <Name>ChatGPT-Desktop</Name>
-  <Repository>chatgpt-desktop:latest</Repository>
-  <Registry>https://github.com/gottschalkfelix4-source/chatgpt-unraid</Registry>
+  <Repository>ghcr.io/gottschalkfelix4-source/chatgpt-unraid:latest</Repository>
+  <Registry>https://github.com/gottschalkfelix4-source/chatgpt-unraid/pkgs/container/chatgpt-unraid</Registry>
   <Network>bridge</Network>
   <MyIP/>
   <Shell>bash</Shell>
@@ -11,10 +11,9 @@
   <Project>https://github.com/gottschalkfelix4-source/chatgpt-unraid</Project>
   <Overview>Offizielle ChatGPT-Desktop-App für Linux (Preview) in einem browserbasierten Debian-13-Desktop (Selkies).
 
-WICHTIG: Das Image wird lokal gebaut. Vor dem ersten Start den Installer-Einzeiler aus dem GitHub-Repo ausführen:
-bash -c "$(curl -fsSL https://raw.githubusercontent.com/gottschalkfelix4-source/chatgpt-unraid/main/unraid/install.sh)"
+Das Image wird als öffentliches GHCR-Paket bereitgestellt und beim Start automatisch geladen. Alternativ kann es lokal gebaut werden.
 
-Danach: https://UNRAID-IP:3001 öffnen, Login Benutzer abc + PASSWORD. In der App mit dem ChatGPT-Konto anmelden.
+Nach dem Start: https://UNRAID-IP:3001 öffnen, Login Benutzer abc + PASSWORD. In der App mit dem ChatGPT-Konto anmelden.
 
 Der Container kann als verbundener Computer für ChatGPT-Dots dienen (Local Computer Access). Kein offizieller OpenAI-Support; die Linux-App ist eine Preview.</Overview>
   <Category>Tools: Productivity</Category>

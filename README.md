@@ -13,12 +13,13 @@ ideal für unRAID.
 > ist in der Linux-Preview noch nicht verfügbar.
 >
 > Dieses Setup ist ein Community-Projekt und wird von OpenAI nicht offiziell
-> unterstützt. Das Image wird lokal aus dem offiziellen Paket gebaut und sollte
-> nicht weiterverbreitet werden.
+> unterstützt. Das fertige Image enthält die offizielle OpenAI-App; Nutzung und
+> Weitergabe erfolgen auf eigene Verantwortung im Rahmen der OpenAI-Bedingungen.
 
 ## Was du bekommst
 
 - Offizielle ChatGPT-Desktop-App (aktuelle Version beim Build) in einem Container
+- Fertiges **linux/amd64**-Image auf GHCR: `ghcr.io/gottschalkfelix4-source/chatgpt-unraid:latest`
 - Zugriff über den Browser: `https://<unraid-ip>:3001`
 - Persistenter Login und Einstellungen unter `/config`
 - Kann als „verbundener Computer“ für deinen ChatGPT-Dot dienen (Local Computer Access)
@@ -48,22 +49,25 @@ bash -c "$(curl -fsSL https://raw.githubusercontent.com/gottschalkfelix4-source/
 
 Der Befehl erledigt drei Dinge:
 
-1. Lädt den Build-Kontext aus dem GitHub-Repo.
-2. Baut das lokale Image `chatgpt-desktop:latest`.
-3. Legt das unRAID-Template unter
+1. Lädt das unRAID-Template aus dem GitHub-Repo.
+2. Lädt das fertige Image `ghcr.io/gottschalkfelix4-source/chatgpt-unraid:latest`
+   von GHCR (falls der Pull fehlschlägt: lokaler Build als Fallback).
+3. Legt das Template unter
    `/boot/config/plugins/dockerMan/templates-user/chatgpt-unraid.xml` ab.
 
 Danach im unRAID-Webinterface: **Docker → Add Container → Template
 „ChatGPT-Desktop“ auswählen**, `PASSWORD` ändern und **Apply**.
 
-Nur das Template aktualisieren (wenn das Image schon gebaut ist):
+Nur das Template aktualisieren (wenn das Image schon vorhanden ist):
 
 ```bash
 curl -fsSL https://raw.githubusercontent.com/gottschalkfelix4-source/chatgpt-unraid/main/unraid/chatgpt-unraid.xml -o /boot/config/plugins/dockerMan/templates-user/chatgpt-unraid.xml
 ```
 
-> Das Image wird bewusst **lokal** gebaut und nicht aus einer Registry
-> veröffentlicht, damit die proprietäre OpenAI-App nicht weiterverbreitet wird.
+> Das Image liegt öffentlich auf GHCR und ist für `linux/amd64` gebaut.
+> Der Installer lädt es automatisch; ein lokaler Build ist nur noch der Fallback.
+> GitHub Actions baut das Image bei Änderungen an `Dockerfile`/`root/` automatisch
+> und kann unter **Actions → build → Run workflow** manuell neu gebaut werden.
 
 ## Manuelle Installation (Alternative)
 
@@ -98,20 +102,25 @@ Web-Oberfläche ist `abc`.
 PASSWORD: "mein-sicheres-passwort"
 ```
 
-### 3. Bauen und starten
+### 3. Starten (Prebuilt-Image)
 
 **Variante A: Compose Manager**
 
 1. Im unRAID-Webinterface **Plugins → Compose Manager** öffnen.
-2. Einen neuen Stack anlegen; der Stack-Ordner muss `Dockerfile`,
-   `docker-compose.yml` und den `root/`-Ordner enthalten (oder passe
-   `build.context` in der Compose-Datei auf den Projektordner an).
-3. „Compose Up“ ausführen (baut das Image beim ersten Mal automatisch).
+2. Einen neuen Stack anlegen und die `docker-compose.yml` aus dem Projekt übernehmen.
+3. „Compose Up“ ausführen – das Image wird von GHCR geladen.
 
 **Variante B: Terminal**
 
 ```bash
 cd /mnt/user/appdata/chatgpt-unraid
+docker compose pull
+docker compose up -d
+```
+
+Lokal selbst bauen (statt GHCR-Pull):
+
+```bash
 docker compose up -d --build
 ```
 
@@ -119,7 +128,7 @@ Falls `docker compose` auf deinem unRAID nicht verfügbar ist, installiere das
 Compose-Manager-Plugin oder führe alternativ aus:
 
 ```bash
-docker build -t chatgpt-desktop:latest /mnt/user/appdata/chatgpt-unraid
+docker pull ghcr.io/gottschalkfelix4-source/chatgpt-unraid:latest
 docker run -d \
   --name chatgpt \
   --hostname chatgpt-unraid \
@@ -129,7 +138,7 @@ docker run -d \
   --shm-size=1g \
   -v /mnt/user/appdata/chatgpt:/config \
   --restart unless-stopped \
-  chatgpt-desktop:latest
+  ghcr.io/gottschalkfelix4-source/chatgpt-unraid:latest
 ```
 
 ### 4. Im Browser öffnen
@@ -250,8 +259,23 @@ Zugang zu deinem LAN wäre ein erhebliches Sicherheitsrisiko.
 
 ## Updates
 
-Die App-Version wird beim Image-Build von OpenAIs `latest`-Endpunkt geladen.
-Für ein Update einfach neu bauen:
+Die App-Version wird beim Build von OpenAIs `latest`-Endpunkt geladen. Das
+Image wird von GitHub Actions gebaut; für eine neue App-Version den Workflow
+**Actions → build → Run workflow** starten. Danach auf unRAID:
+
+```bash
+docker compose pull
+docker compose up -d
+```
+
+Oder den Installer-Einzeiler erneut ausführen (lädt das aktuelle Image und
+aktualisiert das Template):
+
+```bash
+bash -c "$(curl -fsSL https://raw.githubusercontent.com/gottschalkfelix4-source/chatgpt-unraid/main/unraid/install.sh)"
+```
+
+Lokaler Build statt GHCR:
 
 ```bash
 cd /mnt/user/appdata/chatgpt-unraid
@@ -259,22 +283,17 @@ docker compose build --no-cache
 docker compose up -d
 ```
 
-Oder den Installer-Einzeiler erneut ausführen (baut neu und aktualisiert das
-Template):
-
-```bash
-bash -c "$(curl -fsSL https://raw.githubusercontent.com/gottschalkfelix4-source/chatgpt-unraid/main/unraid/install.sh)"
-```
-
 Die Daten in `/config` bleiben erhalten.
 
-> **Hinweis:** unRAID zeigt bei lokal gebauten Images in der Spalte „Version“
-> häufig „not available“ an. Das ist normal. Updates erfolgen über den
-> Installer-Einzeiler bzw. einen neuen Build, nicht über den unRAID-Update-Button.
+> Bei selbst gebauten lokalen Images zeigt unRAID in der Spalte „Version“
+> ggf. „not available“ an. Mit dem GHCR-Image funktioniert die Update-Prüfung
+> normal.
 
 ## Repository
 
-<https://github.com/gottschalkfelix4-source/chatgpt-unraid>
+- GitHub: <https://github.com/gottschalkfelix4-source/chatgpt-unraid>
+- GHCR-Image: `ghcr.io/gottschalkfelix4-source/chatgpt-unraid:latest`
+- Paket: <https://github.com/gottschalkfelix4-source/chatgpt-unraid/pkgs/container/chatgpt-unraid>
 
 ## Troubleshooting
 
@@ -347,9 +366,10 @@ docker restart chatgpt
 | `root/usr/local/bin/chatgpt-start` | Start-Wrapper mit Electron-Flags |
 | `root/defaults/autostart*` | Start der App in der Selkies-Sitzung |
 | `root/defaults/menu*.xml` | Rechtsklick-Menü mit ChatGPT, Terminal, Firefox |
-| `unraid/install.sh` | Einzeiler-Installer: baut Image und installiert Template |
+| `unraid/install.sh` | Einzeiler-Installer: lädt Image und installiert Template |
 | `unraid/chatgpt-unraid.xml` | unRAID-Container-Template |
 | `unraid/icon.svg` | Template-Icon |
+| `.github/workflows/build.yml` | Baut das `linux/amd64`-Image und pusht es nach GHCR |
 
 ## Quellen
 

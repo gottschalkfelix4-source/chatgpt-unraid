@@ -14,6 +14,7 @@ FROM ghcr.io/linuxserver/baseimage-selkies:debiantrixie
 LABEL org.opencontainers.image.title="ChatGPT Desktop (Linux) for unRAID"
 LABEL org.opencontainers.image.description="Official OpenAI ChatGPT desktop app for Linux, streamed to the browser via Selkies"
 LABEL org.opencontainers.image.url="https://developers.openai.com/codex/linux/linux-app"
+LABEL org.opencontainers.image.source="https://github.com/gottschalkfelix4-source/chatgpt-unraid"
 
 ENV DEBIAN_FRONTEND=noninteractive \
     TITLE="ChatGPT" \

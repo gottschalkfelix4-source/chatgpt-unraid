@@ -1,8 +1,8 @@
 services:
   chatgpt:
+    image: ghcr.io/gottschalkfelix4-source/chatgpt-unraid:latest
     build:
       context: .
-    image: chatgpt-desktop:latest
     container_name: chatgpt
     hostname: chatgpt-unraid     # Name, der deinem Dot als Computer angezeigt wird
     environment:

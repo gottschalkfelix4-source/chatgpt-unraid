@@ -1,11 +1,12 @@
 #!/bin/bash
 # unRAID installer for the ChatGPT Desktop container.
-# Builds the image locally and installs the unRAID template.
+# Pulls the prebuilt image (or builds it locally as a fallback) and installs
+# the unRAID template.
 set -euo pipefail
 
 REPO="gottschalkfelix4-source/chatgpt-unraid"
 BRANCH="main"
-IMAGE="chatgpt-desktop:latest"
+IMAGE="ghcr.io/gottschalkfelix4-source/chatgpt-unraid:latest"
 TEMPLATE_DIR="/boot/config/plugins/dockerMan/templates-user"
 TEMPLATE_FILE="${TEMPLATE_DIR}/chatgpt-unraid.xml"
 
@@ -29,12 +30,15 @@ done
 tmpdir="$(mktemp -d)"
 trap 'rm -rf "${tmpdir}"' EXIT
 
-echo "==> Lade Projekt ..."
+echo "==> Lade Template ..."
 curl -fsSL "https://github.com/${REPO}/archive/refs/heads/${BRANCH}.tar.gz" \
     | tar -xz -C "${tmpdir}" --strip-components=1
 
-echo "==> Baue Image ${IMAGE} (das kann einige Minuten dauern) ..."
-docker build -t "${IMAGE}" "${tmpdir}"
+echo "==> Lade Image ${IMAGE} ..."
+if ! docker pull "${IMAGE}"; then
+    echo "==> Pull fehlgeschlagen, baue Image lokal ..."
+    docker build -t "${IMAGE}" "${tmpdir}"
+fi
 
 echo "==> Installiere unRAID-Template ..."
 mkdir -p "${TEMPLATE_DIR}"
