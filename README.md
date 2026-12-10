@@ -268,6 +268,10 @@ bash -c "$(curl -fsSL https://raw.githubusercontent.com/gottschalkfelix4-source/
 
 Die Daten in `/config` bleiben erhalten.
 
+> **Hinweis:** unRAID zeigt bei lokal gebauten Images in der Spalte „Version“
+> häufig „not available“ an. Das ist normal. Updates erfolgen über den
+> Installer-Einzeiler bzw. einen neuen Build, nicht über den unRAID-Update-Button.
+
 ## Repository
 
 <https://github.com/gottschalkfelix4-source/chatgpt-unraid>
