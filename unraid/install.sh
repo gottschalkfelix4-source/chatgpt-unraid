@@ -7,6 +7,7 @@ set -euo pipefail
 REPO="gottschalkfelix4-source/chatgpt-unraid"
 BRANCH="main"
 IMAGE="ghcr.io/gottschalkfelix4-source/chatgpt-unraid:latest"
+TEMPLATE_URL="https://raw.githubusercontent.com/${REPO}/${BRANCH}/unraid/chatgpt-unraid.xml"
 TEMPLATE_DIR="/boot/config/plugins/dockerMan/templates-user"
 TEMPLATE_FILE="${TEMPLATE_DIR}/chatgpt-unraid.xml"
 
@@ -31,18 +32,20 @@ tmpdir="$(mktemp -d)"
 trap 'rm -rf "${tmpdir}"' EXIT
 
 echo "==> Lade Template ..."
-curl -fsSL "https://github.com/${REPO}/archive/refs/heads/${BRANCH}.tar.gz" \
-    | tar -xz -C "${tmpdir}" --strip-components=1
+curl -fsSL --retry 3 "${TEMPLATE_URL}" -o "${tmpdir}/chatgpt-unraid.xml"
 
 echo "==> Lade Image ${IMAGE} ..."
 if ! docker pull "${IMAGE}"; then
     echo "==> Pull fehlgeschlagen, baue Image lokal ..."
-    docker build -t "${IMAGE}" "${tmpdir}"
+    mkdir -p "${tmpdir}/src"
+    curl -fsSL --retry 3 "https://github.com/${REPO}/archive/refs/heads/${BRANCH}.tar.gz" \
+        | tar -xz -C "${tmpdir}/src" --strip-components=1
+    docker build -t "${IMAGE}" "${tmpdir}/src"
 fi
 
 echo "==> Installiere unRAID-Template ..."
 mkdir -p "${TEMPLATE_DIR}"
-cp "${tmpdir}/unraid/chatgpt-unraid.xml" "${TEMPLATE_FILE}"
+cp "${tmpdir}/chatgpt-unraid.xml" "${TEMPLATE_FILE}"
 chmod 0644 "${TEMPLATE_FILE}"
 
 echo
